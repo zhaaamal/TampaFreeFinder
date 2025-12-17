@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TampaFreeFinder</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#0f1a2f;
+      --text:#eaf0ff;
+      --muted:#9fb0d0;
+      --line:#223252;
+      --accent:#6ea8ff;
+      --accent2:#7c5cff;
+      --good:#38d18a;
+      --bad:#ff5a7a;
+      --shadow: 0 18px 50px rgba(0,0,0,.35);
+      --radius:16px;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color:var(--text);
+      background:
+        radial-gradient(900px 500px at 20% -10%, rgba(124,92,255,.25), transparent 60%),
+        radial-gradient(900px 500px at 90% 0%, rgba(110,168,255,.22), transparent 60%),
+        linear-gradient(180deg, #081022 0%, #070c16 100%);
+    }
+    .wrap{ max-width: 980px; margin: 28px auto 60px; padding: 0 18px; }
+    header{ display:flex; gap:14px; align-items:center; justify-content:space-between; margin-bottom: 14px; }
+    .brand{ display:flex; flex-direction:column; gap:6px; }
+    h1{ margin:0; font-size: 38px; letter-spacing:-.5px; }
+    .sub{ color:var(--muted); font-size:14px; line-height:1.35; }
+
+    .panel{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+    .grid{ display:grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
+    @media (min-width: 760px){
+      .grid{ grid-template-columns: 1fr 1fr; }
+      .grid .full{ grid-column: 1 / -1; }
+    }
+    label{ display:block; color:var(--muted); font-size: 12px; margin: 0 0 8px; }
+    input[type="text"], input[type="url"], input[type="date"], select{
+      width:100%;
+      padding: 12px 12px;
+      background: rgba(10,18,34,.55);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 12px;
+      color: var(--text);
+      outline:none;
+      transition: border .15s ease;
+    }
+    input:focus, select:focus{
+      border-color: rgba(110,168,255,.55);
+      box-shadow: 0 0 0 4px rgba(110,168,255,.12);
+    }
+
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .row.nowrap{ flex-wrap:nowrap; }
+
+    button{
+      appearance:none;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      cursor:pointer;
+      transition: transform .08s ease, background .12s ease, border .12s ease;
+      user-select:none;
+    }
+    button:hover{
+      background: rgba(255,255,255,.09);
+      border-color: rgba(255,255,255,.18);
+      transform: translateY(-1px);
+    }
+    button:active{ transform: translateY(0px); }
+    .btn-primary{
+      background: linear-gradient(135deg, rgba(110,168,255,.95), rgba(124,92,255,.95));
+      border-color: transparent;
+      font-weight: 800;
+    }
+    .btn-primary:hover{ filter: brightness(1.05); }
+    .btn-ghost{ background: transparent; border-color: rgba(255,255,255,.12); }
+
+    .chips{ display:flex; gap:8px; flex-wrap:wrap; }
+    .chip{
+      border-radius: 999px;
+      padding: 8px 10px;
+      font-size: 13px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.10);
+      cursor:pointer;
+    }
+    .chip:hover{ background: rgba(255,255,255,.09); }
+
+    .switch{
+      display:flex; align-items:center; gap:10px;
+      padding: 10px 12px;
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 12px;
+      background: rgba(255,255,255,.04);
+      width: fit-content;
+    }
+    .switch input{ width: 18px; height: 18px; }
+    .switch span{ color: var(--text); font-weight: 700; }
+
+    .meta{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;
+      margin-top: 10px;
+    }
+    .status{ color: var(--muted); font-size: 13px; }
+    .error{ color: #ff9db0; white-space: pre-wrap; font-size: 13px; }
+
+    .divider{ height: 1px; background: rgba(255,255,255,.10); margin: 14px 0 8px; }
+    .list{ margin-top: 16px; display:grid; gap: 10px; }
+
+    .card{
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03));
+      padding: 14px 14px;
+      display:flex;
+      gap: 12px;
+      align-items:flex-start;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .3px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      white-space:nowrap;
+      margin-right: 8px;
+    }
+    .badge.free{ border-color: rgba(56,209,138,.40); color: #bff6dd; }
+    .badge.paid{ border-color: rgba(255,90,122,.40); color: #ffd0da; }
+    .badge.unknown{ border-color: rgba(170,190,230,.22); color: rgba(234,240,255,.78); }
+
+    .title{ font-size: 16px; font-weight: 900; margin: 0; line-height: 1.25; }
+    .line{
+      display:flex; gap:10px; flex-wrap:wrap;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 6px;
+      align-items:center;
+    }
+    .line strong{ color: rgba(234,240,255,.85); font-weight: 700; }
+    .where{ color: rgba(234,240,255,.86); }
+    .actions{ margin-top: 10px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+
+    a{ color: #bcd3ff; text-decoration: none; font-weight: 800; font-size: 13px; }
+    a:hover{ text-decoration: underline; }
+
+    .tiny{
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 13px;
+    }
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background: rgba(18,28,52,.92);
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: var(--shadow);
+      padding: 10px 12px;
+      border-radius: 999px;
+      color: rgba(234,240,255,.92);
+      font-weight: 700;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events:none;
+      transition: opacity .18s ease, transform .18s ease;
+    }
+    .toast.show{
+      opacity: 1;
+      transform: translateX(-50%) translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>TampaFreeFinder</h1>
+        <div class="sub">Events from ICS + TampaGov. Date range + FREE filter + sort + quick actions.</div>
+      </div>
+    </header>
+
+    <div class="panel">
+      <div class="grid">
+        <div class="full">
+          <label>Backend API base URL</label>
+          <input id="api" type="url" placeholder="http://127.0.0.1:8000 or https://YOUR-APP" />
+        </div>
+
+        <div class="full row">
+          <button id="loadSources" class="btn-ghost" type="button">Load sources</button>
+          <div id="sources" class="chips"></div>
+        </div>
+
+        <div class="full">
+          <label>ICS URL</label>
+          <input id="ics" type="text" placeholder="https://.../calendar.ics or tampagov:all" />
+        </div>
+
+        <div>
+          <label>Date from</label>
+          <input id="dateFrom" type="date" />
+        </div>
+
+        <div>
+          <label>Date to</label>
+          <input id="dateTo" type="date" />
+        </div>
+
+        <div class="full row" style="justify-content:space-between;">
+          <div class="row">
+            <div style="color:var(--muted); font-size:12px; font-weight:700;">Quick:</div>
+            <button id="btnToday" type="button">Today</button>
+            <button id="btnWeekend" type="button">Weekend</button>
+            <button id="btn7" type="button">7 days</button>
+            <button id="btnClearDates" class="btn-ghost" type="button">Clear</button>
+          </div>
+
+          <div class="row">
+            <label class="switch" style="margin:0;">
+              <input id="onlyFree" type="checkbox" />
+              <span>Only FREE</span>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label>Sort</label>
+          <select id="sort">
+            <option value="soonest" selected>Soonest</option>
+            <option value="latest">Latest</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Search</label>
+          <input id="search" type="text" placeholder="tampa, library, festival…" />
+        </div>
+
+        <div class="full row">
+          <button id="btn" class="btn-primary" style="width:100%;" type="button">Analyze</button>
+        </div>
+      </div>
+
+      <div class="meta">
+        <div id="status" class="status"></div>
+        <div id="err" class="error"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div id="out" class="list"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  $("api").value = localStorage.getItem("tff_api") || "http://127.0.0.1:8000";
+  $("ics").value = localStorage.getItem("tff_ics") || "tampagov:all";
+
+  function escapeHtml(s) {
+    return (s || "").replace(/[&<>"']/g, (c) => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+    }[c]));
+  }
+
+  function showToast(text) {
+    const t = $("toast");
+    t.textContent = text;
+    t.classList.add("show");
+    clearTimeout(showToast._tm);
+    showToast._tm = setTimeout(() => t.classList.remove("show"), 1300);
+  }
+
+  function toYMD(d) {
+    const pad = (n) => String(n).padStart(2,"0");
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  }
+
+  function setRange(fromDate, toDate) {
+    $("dateFrom").value = fromDate ? toYMD(fromDate) : "";
+    $("dateTo").value = toDate ? toYMD(toDate) : "";
+  }
+
+  $("btnToday").onclick = () => {
+    const now = new Date();
+    setRange(now, now);
+  };
+
+  $("btn7").onclick = () => {
+    const now = new Date();
+    const to = new Date(now);
+    to.setDate(to.getDate() + 7);
+    setRange(now, to);
+  };
+
+  $("btnWeekend").onclick = () => {
+    const now = new Date();
+    const day = now.getDay(); // 0 Sun .. 6 Sat
+    const sat = new Date(now);
+    sat.setDate(now.getDate() + ((6 - day + 7) % 7));
+    const sun = new Date(sat);
+    sun.setDate(sat.getDate() + 1);
+    setRange(sat, sun);
+  };
+
+  $("btnClearDates").onclick = () => setRange(null, null);
+
+  function badge(price) {
+    const p = (price || "unknown").toLowerCase();
+    const cls = (p === "free") ? "free" : (p === "paid") ? "paid" : "unknown";
+    const label = (p === "free") ? "FREE" : (p === "paid") ? "PAID" : "UNKNOWN";
+    return `<span class="badge ${cls}">${label}</span>`;
+  }
+
+  function sortItems(items, mode) {
+    const copy = [...(items || [])];
+    copy.sort((a,b) => {
+      const ta = new Date(a.start).getTime();
+      const tb = new Date(b.start).getTime();
+      return mode === "latest" ? (tb - ta) : (ta - tb);
+    });
+    return copy;
+  }
+
+  async function analyze() {
+    $("err").textContent = "";
+    $("out").innerHTML = "";
+    $("status").textContent = "Loading…";
+
+    const apiBase = $("api").value.trim().replace(/\/+$/,"");
+    const ics = $("ics").value.trim();
+    const q = $("search").value.trim();
+    const dateFrom = $("dateFrom").value.trim();
+    const dateTo = $("dateTo").value.trim();
+    const onlyFree = $("onlyFree").checked;
+    const sortMode = $("sort").value;
+
+    if (!apiBase) { $("status").textContent = ""; $("err").textContent = "Paste backend API base URL."; return; }
+    if (!ics) { $("status").textContent = ""; $("err").textContent = "Paste an ICS URL."; return; }
+
+    localStorage.setItem("tff_api", apiBase);
+    localStorage.setItem("tff_ics", ics);
+
+    const url = new URL(apiBase + "/events");
+    url.searchParams.set("ics_url", ics);
+    url.searchParams.set("limit", "50");
+    if (q) url.searchParams.set("q", q);
+    if (dateFrom) url.searchParams.set("date_from", dateFrom);
+    if (dateTo) url.searchParams.set("date_to", dateTo);
+    if (onlyFree) url.searchParams.set("only_free", "true");
+
+    try {
+      const res = await fetch(url.toString());
+      if (!res.ok) throw new Error(await res.text());
+      const data = await res.json();
+
+      const items = sortItems(data.items || [], sortMode);
+
+      $("status").textContent = `Found ${data.count} events. Showing up to 50.`;
+      if (!items.length) return;
+
+      for (const ev of items) {
+        const start = new Date(ev.start).toLocaleString();
+        const locText = (ev.location || "").trim();
+
+        const loc = locText
+          ? `<div class="line where">📍 <strong>Where:</strong> ${escapeHtml(locText)}</div>`
+          : "";
+
+        const when = `<div class="line">🕒 <strong>When:</strong> ${escapeHtml(start)}</div>`;
+
+        const link = ev.url
+          ? `<a href="${escapeHtml(ev.url)}" target="_blank" rel="noopener">Open event page →</a>`
+          : "";
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div style="flex:1;">
+            <div>${badge(ev.price)} <span class="title">${escapeHtml(ev.title)}</span></div>
+            ${when}
+            ${loc}
+            <div class="actions">
+              ${link}
+              ${locText ? `<button class="tiny btn-ghost" type="button" data-copy="${escapeHtml(locText)}">Copy address</button>` : ""}
+            </div>
+          </div>
+        `;
+
+        card.querySelectorAll("[data-copy]").forEach(btn => {
+          btn.onclick = async () => {
+            const text = btn.getAttribute("data-copy") || "";
+            try {
+              await navigator.clipboard.writeText(text);
+              showToast("Address copied ✅");
+            } catch {
+              showToast("Copy failed");
+            }
+          };
+        });
+
+        $("out").appendChild(card);
+      }
+    } catch (e) {
+      $("status").textContent = "";
+      $("err").textContent = String(e);
+    }
+  }
+
+  $("btn").onclick = analyze;
+
+  // Авто-обновление при смене sort / onlyFree (приятно ощущается как продукт)
+  $("sort").onchange = analyze;
+  $("onlyFree").onchange = analyze;
+
+  $("loadSources").onclick = async () => {
+    $("err").textContent = "";
+    $("sources").innerHTML = "";
+    $("status").textContent = "Loading sources…";
+
+    const apiBase = $("api").value.trim().replace(/\/+$/,"");
+    if (!apiBase) {
+      $("status").textContent = "";
+      $("err").textContent = "Paste backend API base URL first.";
+      return;
+    }
+
+    try {
+      const res = await fetch(apiBase + "/sources");
+      if (!res.ok) throw new Error(await res.text());
+      const data = await res.json();
+      const sources = data.sources || [];
+
+      $("status").textContent = `Loaded ${sources.length} source(s). Click one to fill and auto-analyze.`;
+
+      for (const s of sources) {
+        const chip = document.createElement("button");
+        chip.className = "chip";
+        chip.type = "button";
+        chip.textContent = s.name || s.id || "source";
+        chip.onclick = async () => {
+          $("ics").value = s.ics_url || "";
+          localStorage.setItem("tff_ics", $("ics").value);
+          $("err").textContent = "";
+          await analyze(); // ✅ авто-Analyze
+        };
+        $("sources").appendChild(chip);
+      }
+    } catch (e) {
+      $("status").textContent = "";
+      $("err").textContent = String(e);
+    }
+  };
+</script>
+</body>
+</html>
